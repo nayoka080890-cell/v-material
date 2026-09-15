@@ -53,6 +53,7 @@ roles
 permissions
 warehouses
 các bảng foundation cần thiết
+
 Task 03 — Authentication
 
 Xây dựng:
@@ -63,6 +64,7 @@ Session
 User
 Password
 Account status
+
 Task 04 — Permission system
 
 Xây dựng hệ thống:
@@ -107,6 +109,7 @@ weight
 purchase price
 selling price
 status
+
 Task 06 — Unit & Conversion
 
 Quản lý:
@@ -234,6 +237,7 @@ chuyển sang Kho B vẫn phải là:
 Cuộn C001
 Kho B
 100m
+
 Task 13 — Inventory Adjustment
 
 Cho phép:
