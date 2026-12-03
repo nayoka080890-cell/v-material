@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -19,6 +21,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-        //
+        // Roles/permissions are database-driven, not hard-coded, so any ability name is checked against the user's role permissions.
+        Gate::before(function (User $user, string $ability) {
+            return $user->hasPermission($ability) ? true : null;
+        });
     }
 }

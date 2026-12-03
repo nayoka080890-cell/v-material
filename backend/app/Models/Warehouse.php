@@ -15,4 +15,9 @@ class Warehouse extends Model
         'address',
         'status',
     ];
+
+    // Eloquent doesn't apply the DB column default in-memory right after create(), set it here too.
+    protected $attributes = [
+        'status' => 'active',
+    ];
 }

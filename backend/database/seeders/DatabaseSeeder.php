@@ -20,6 +20,8 @@ class DatabaseSeeder extends Seeder
             PermissionSeeder::class,
             RoleSeeder::class,
             WarehouseSeeder::class,
+            TonProfileSeeder::class,
+            ProductSeeder::class,
         ]);
 
         User::query()->firstOrCreate(
