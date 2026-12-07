@@ -585,25 +585,26 @@ interface UnitConversionsSectionProps {
   units: Unit[]
 }
 
-interface ConversionFormState {
-  from_unit_id: string
-  to_unit_id: string
-  factor: string
-  note: string
-}
+// interface ConversionFormState {
+//   from_unit_id: string
+//   to_unit_id: string
+//   factor: string
+//   note: string
+// }
 
-const emptyConversionForm: ConversionFormState = {
-  from_unit_id: '',
-  to_unit_id: '',
-  factor: '',
-  note: '',
-}
+// const emptyConversionForm: ConversionFormState = {
+//   from_unit_id: '',
+//   to_unit_id: '',
+//   factor: '',
+//   note: '',
+// }
 
-function UnitConversionsSection({ product, units }: UnitConversionsSectionProps) {
+// units
+function UnitConversionsSection({ product }: UnitConversionsSectionProps) {
   const [conversions, setConversions] = useState<ProductUnitConversion[]>([])
   const [isLoading, setIsLoading] = useState(true)
-  const [form, setForm] = useState<ConversionFormState>(emptyConversionForm)
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  // const [form, setForm] = useState<ConversionFormState>(emptyConversionForm)
+  // const [isSubmitting, setIsSubmitting] = useState(false)
 
   async function loadConversions() {
     setIsLoading(true)
@@ -619,46 +620,58 @@ function UnitConversionsSection({ product, units }: UnitConversionsSectionProps)
     }
   }
 
+  {isLoading ? (
+  <p>Loading conversions...</p>
+) : conversions.length === 0 ? (
+  <p>Chưa có quy đổi đơn vị.</p>
+) : (
+  conversions.map((conversion) => (
+    <div key={conversion.id}>
+      {JSON.stringify(conversion)}
+    </div>
+  ))
+)}
+
   useEffect(() => {
     loadConversions()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [product.id])
 
-  async function handleAdd(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault()
-    setIsSubmitting(true)
-    try {
-      await api.post(`/api/products/${product.id}/unit-conversions`, {
-        from_unit_id: Number(form.from_unit_id),
-        to_unit_id: Number(form.to_unit_id),
-        factor: form.factor,
-        note: form.note || null,
-      })
-      toast.success('Đã thêm quy đổi.')
-      setForm(emptyConversionForm)
-      await loadConversions()
-    } catch (err) {
-      if (isAxiosError(err) && err.response?.status === 422) {
-        const errors = (err.response.data?.errors ?? {}) as Record<string, string[]>
-        const message = Object.values(errors)[0]?.[0] ?? 'Dữ liệu không hợp lệ.'
-        toast.error(message)
-      } else {
-        toast.error('Có lỗi xảy ra.')
-      }
-    } finally {
-      setIsSubmitting(false)
-    }
-  }
+  // async function handleAdd(event: FormEvent<HTMLFormElement>) {
+  //   event.preventDefault()
+  //   setIsSubmitting(true)
+  //   try {
+  //     await api.post(`/api/products/${product.id}/unit-conversions`, {
+  //       from_unit_id: Number(form.from_unit_id),
+  //       to_unit_id: Number(form.to_unit_id),
+  //       factor: form.factor,
+  //       note: form.note || null,
+  //     })
+  //     toast.success('Đã thêm quy đổi.')
+  //     setForm(emptyConversionForm)
+  //     await loadConversions()
+  //   } catch (err) {
+  //     if (isAxiosError(err) && err.response?.status === 422) {
+  //       const errors = (err.response.data?.errors ?? {}) as Record<string, string[]>
+  //       const message = Object.values(errors)[0]?.[0] ?? 'Dữ liệu không hợp lệ.'
+  //       toast.error(message)
+  //     } else {
+  //       toast.error('Có lỗi xảy ra.')
+  //     }
+  //   } finally {
+  //     setIsSubmitting(false)
+  //   }
+  // }
 
-  async function handleDelete(conversion: ProductUnitConversion) {
-    try {
-      await api.delete(`/api/products/${product.id}/unit-conversions/${conversion.id}`)
-      toast.success('Đã xóa quy đổi.')
-      await loadConversions()
-    } catch {
-      toast.error('Không thể xóa quy đổi.')
-    }
-  }
+  // async function handleDelete(conversion: ProductUnitConversion) {
+  //   try {
+  //     await api.delete(`/api/products/${product.id}/unit-conversions/${conversion.id}`)
+  //     toast.success('Đã xóa quy đổi.')
+  //     await loadConversions()
+  //   } catch {
+  //     toast.error('Không thể xóa quy đổi.')
+  //   }
+  // }
 
   return (
     <div className="flex flex-col gap-3 border-t pt-4">

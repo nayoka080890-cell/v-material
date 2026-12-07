@@ -4,6 +4,14 @@
 
 @custom-variant dark (&:is(.dark *));
 
+/* Phiếu xuất hàng (sales-orders issue page) và các trang in khác: dùng margin của @page thay cho padding
+   trong layout, để tránh cộng dồn khoảng trắng khi AppLayout đã bỏ padding lúc in (print:p-0). */
+@media print {
+  @page {
+    margin: 12mm;
+  }
+}
+
 @theme inline {
     /* ui-ux-rules.md Rule 4.1: fixed type scale, declared at root */
     --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;

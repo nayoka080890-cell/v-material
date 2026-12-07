@@ -15,6 +15,7 @@ class SalesOrder extends Model
         'code',
         'customer_id',
         'status',
+        'notes',
     ];
 
     // Eloquent doesn't apply the DB column default in-memory right after create(), set it here too.

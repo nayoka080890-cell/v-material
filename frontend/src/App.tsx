@@ -24,6 +24,7 @@ import { PurchaseReceivingFormPage } from '@/pages/purchase-receivings/PurchaseR
 import { PurchaseReceivingDetailPage } from '@/pages/purchase-receivings/PurchaseReceivingDetailPage'
 import { SalesOrdersPage } from '@/pages/sales-orders/SalesOrdersPage'
 import { SalesOrderFormPage } from '@/pages/sales-orders/SalesOrderFormPage'
+import { SalesOrderIssuePage } from '@/pages/sales-orders/SalesOrderIssuePage'
 import { DeliveryNotesPage } from '@/pages/delivery-notes/DeliveryNotesPage'
 import { DeliveryNoteFormPage } from '@/pages/delivery-notes/DeliveryNoteFormPage'
 import { DeliveryNoteDetailPage } from '@/pages/delivery-notes/DeliveryNoteDetailPage'
@@ -69,6 +70,7 @@ function App() {
                 <Route path="sales-orders" element={<SalesOrdersPage />} />
                 <Route path="sales-orders/create" element={<SalesOrderFormPage />} />
                 <Route path="sales-orders/:id" element={<SalesOrderFormPage />} />
+                <Route path="sales-orders/:id/issue" element={<SalesOrderIssuePage />} />
                 <Route path="delivery-notes" element={<DeliveryNotesPage />} />
                 <Route path="delivery-notes/create" element={<DeliveryNoteFormPage />} />
                 <Route path="delivery-notes/:id" element={<DeliveryNoteDetailPage />} />

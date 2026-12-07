@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\SalesOrder\StoreSalesOrderRequest;
 use App\Http\Requests\SalesOrder\UpdateSalesOrderRequest;
 use App\Models\CustomerPayment;
+use App\Models\CustomerPaymentAllocation;
 use App\Models\DeliveryNote;
 use App\Models\DeliveryNoteItem;
 use App\Models\InventorySource;
@@ -173,6 +174,7 @@ class SalesOrderController extends Controller
             $so = SalesOrder::create([
                 'code' => 'TMP-'.Str::random(12),
                 'customer_id' => $request->validated('customer_id'),
+                'notes' => $request->validated('notes'),
             ]);
             $so->update(['code' => 'SO-'.str_pad((string) $so->id, 6, '0', STR_PAD_LEFT)]);
 
@@ -256,6 +258,47 @@ class SalesOrderController extends Controller
         );
     }
 
+    // "Issue order" print page: tổng hợp số liệu công nợ để in phiếu xuất hàng — cùng công thức với
+    // CustomerPaymentController@salesOrderTotal/@allocatedToOrder (overview §44), chỉ gộp lại cho 1 đơn.
+    public function issueInfo(SalesOrder $salesOrder): JsonResponse
+    {
+        $salesOrder->load(self::WITH);
+
+        $orderTotal = $salesOrder->totalAmount();
+        $paidAmount = $this->allocatedToOrder($salesOrder->id);
+
+        // Nợ cũ: công nợ còn lại của khách từ các đơn KHÁC (chưa hủy), không tính đơn đang xem.
+        $previousDebt = '0.00';
+        SalesOrder::query()
+            ->with('items')
+            ->where('customer_id', $salesOrder->customer_id)
+            ->where('id', '!=', $salesOrder->id)
+            ->where('status', '!=', 'cancelled')
+            ->get()
+            ->each(function (SalesOrder $other) use (&$previousDebt) {
+                $remaining = bcsub($other->totalAmount(), $this->allocatedToOrder($other->id), 2);
+                if (bccomp($remaining, '0', 2) > 0) {
+                    $previousDebt = bcadd($previousDebt, $remaining, 2);
+                }
+            });
+
+        $grandTotal = bcadd($orderTotal, $previousDebt, 2);
+
+        return response()->json([
+            'sales_order' => $salesOrder,
+            'order_total' => $orderTotal,
+            'previous_debt' => $previousDebt,
+            'grand_total' => $grandTotal,
+            'paid_amount' => $paidAmount,
+            'remaining_balance' => bcsub($grandTotal, $paidAmount, 2),
+        ]);
+    }
+
+    private function allocatedToOrder(int $salesOrderId): string
+    {
+        return bcadd((string) CustomerPaymentAllocation::where('sales_order_id', $salesOrderId)->sum('amount'), '0', 2);
+    }
+
     public function update(UpdateSalesOrderRequest $request, SalesOrder $salesOrder): JsonResponse
     {
         if ($salesOrder->status !== self::EDITABLE_STATUS) {
@@ -283,6 +326,7 @@ class SalesOrderController extends Controller
         DB::transaction(function () use ($request, $items, $salesOrder) {
             $salesOrder->update([
                 'customer_id' => $request->validated('customer_id'),
+                'notes' => $request->validated('notes'),
             ]);
 
             // Simplest correct approach for this scope: replace all lines wholesale.

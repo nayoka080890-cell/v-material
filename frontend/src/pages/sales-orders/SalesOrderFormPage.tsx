@@ -90,6 +90,7 @@ export function SalesOrderFormPage() {
   const [status, setStatus] = useState<SalesOrder['status']>('pending')
 
   const [customerId, setCustomerId] = useState('')
+  const [notes, setNotes] = useState('')
   const [items, setItems] = useState<ItemFormState[]>([{ ...emptyItem }])
   const [pricingInfo, setPricingInfo] = useState<Record<number, PricingInfo>>({})
   const [itemSources, setItemSources] = useState<Record<number, SourceRow[]>>({})
@@ -171,6 +172,7 @@ export function SalesOrderFormPage() {
       try {
         const { data } = await api.get<SalesOrder>(`/api/sales-orders/${id}`)
         setCustomerId(String(data.customer_id))
+        setNotes(data.notes ?? '')
         setStatus(data.status)
         const loadedItems = (data.items ?? []).map((item) => ({
           product_id: String(item.product_id),
@@ -495,6 +497,7 @@ export function SalesOrderFormPage() {
 
     const payload = {
       customer_id: Number(customerId),
+      notes: notes.trim() || null,
       items: items.map((item, index) => ({
         product_id: Number(item.product_id),
         unit_id: Number(item.unit_id),
@@ -609,6 +612,17 @@ export function SalesOrderFormPage() {
                   {selectedCustomer.address && <span>Địa chỉ: {selectedCustomer.address}</span>}
                 </div>
               )}
+            </div>
+            <div className="flex flex-col gap-2">
+              <Label htmlFor="so-notes">Ghi chú</Label>
+              <Textarea
+                id="so-notes"
+                value={notes}
+                disabled={!isEditable}
+                onChange={(e) => setNotes(e.target.value)}
+                placeholder="Ghi chú cho đơn hàng (hiển thị trên phiếu xuất hàng)"
+              />
+              {errors.notes && <p className="text-sm text-destructive">{errors.notes[0]}</p>}
             </div>
             {!isEditing && (
               <label className="flex items-center gap-2 text-sm">

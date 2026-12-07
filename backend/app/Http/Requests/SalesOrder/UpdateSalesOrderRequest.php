@@ -19,6 +19,8 @@ class UpdateSalesOrderRequest extends FormRequest
     {
         return [
             'customer_id' => ['required', 'integer', 'exists:customers,id'],
+            // Ghi chú hiển thị trên phiếu xuất hàng (issue order) — tùy chọn.
+            'notes' => ['nullable', 'string', 'max:2000'],
             'items' => ['required', 'array', 'min:1'],
             'items.*.product_id' => ['required', 'integer', 'exists:products,id'],
             'items.*.unit_id' => ['required', 'integer', 'exists:units,id'],

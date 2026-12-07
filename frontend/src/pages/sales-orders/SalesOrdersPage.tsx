@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { isAxiosError } from 'axios'
 import { toast } from 'sonner'
-import { Pencil, Plus, Search, XCircle } from 'lucide-react'
+import { Pencil, Plus, ReceiptText, Search, XCircle } from 'lucide-react'
 import api from '@/lib/api'
 import type { SalesOrder, SalesOrderStatus } from '@/lib/master-data-types'
 import {
@@ -229,6 +229,14 @@ export function SalesOrdersPage() {
                     onClick={() => navigate(`/sales-orders/${so.id}`)}
                   >
                     <Pencil />
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="icon-sm"
+                    title="Xuất hóa đơn"
+                    onClick={() => navigate(`/sales-orders/${so.id}/issue`)}
+                  >
+                    <ReceiptText />
                   </Button>
                   {so.status === 'pending' && (
                     <Button

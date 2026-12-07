@@ -106,6 +106,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::get('sales-orders/source-allocation', [SalesOrderController::class, 'sourceAllocation']);
         Route::apiResource('sales-orders', SalesOrderController::class)->except(['destroy']);
         Route::patch('sales-orders/{salesOrder}/cancel', [SalesOrderController::class, 'cancel']);
+        Route::get('sales-orders/{salesOrder}/issue-info', [SalesOrderController::class, 'issueInfo']);
     });
 
     Route::middleware('can:manage-delivery-notes')->group(function () {

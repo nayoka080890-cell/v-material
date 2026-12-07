@@ -36,10 +36,10 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-const methodLabels: Record<string, string> = {
-  cash: 'Tiền mặt',
-  bank_transfer: 'Chuyển khoản',
-}
+// const methodLabels: Record<string, string> = {
+//   cash: 'Tiền mặt',
+//   bank_transfer: 'Chuyển khoản',
+// }
 
 interface CreatePaymentDialogProps {
   open: boolean

@@ -73,7 +73,7 @@ export function PurchaseReceivingFormPage() {
 
   const [receivedDate, setReceivedDate] = useState(() => new Date().toISOString().slice(0, 10))
   const [prepaidAmount, setPrepaidAmount] = useState('')
-  const [paymentDueDate, setPaymentDueDate] = useState('')
+  const [paymentDueDate] = useState('')
   const [notes, setNotes] = useState('')
   const [itemStates, setItemStates] = useState<Record<number, ItemState>>({})
   const [errors, setErrors] = useState<Record<string, string[]>>({})
