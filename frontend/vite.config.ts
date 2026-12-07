@@ -12,10 +12,15 @@ export default defineConfig({
     },
   },
   server: {
-    port: 5173,
-    proxy: {
-      '/api': 'http://localhost:8000',
-      '/sanctum': 'http://localhost:8000',
+  proxy: {
+    '/api': {
+      target: 'http://localhost:8000',
+      changeOrigin: true,
+    },
+    '/sanctum': {
+      target: 'http://localhost:8000',
+      changeOrigin: true,
     },
   },
+},
 })
