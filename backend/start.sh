@@ -20,4 +20,7 @@ php artisan db:seed --force
 
 echo "V-Material is ready!"
 
+echo "Checking Laravel log..."
+tail -n 50 storage/logs/laravel.log || true
+
 exec apache2-foreground
