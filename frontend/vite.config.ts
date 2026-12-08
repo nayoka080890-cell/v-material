@@ -14,11 +14,11 @@ export default defineConfig({
   server: {
   proxy: {
     '/api': {
-      target: 'http://localhost:8000',
+      target: 'https://v-material.onrender.com',
       changeOrigin: true,
     },
     '/sanctum': {
-      target: 'http://localhost:8000',
+      target: 'https://v-material.onrender.com',
       changeOrigin: true,
     },
   },
