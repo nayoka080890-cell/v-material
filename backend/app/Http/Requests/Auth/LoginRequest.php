@@ -56,7 +56,7 @@ class LoginRequest extends FormRequest
 
         RateLimiter::clear($this->throttleKey());
 
-        $this->session()->regenerate();
+        // $this->session()->regenerate();
     }
 
     /**
