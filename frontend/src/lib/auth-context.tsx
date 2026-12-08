@@ -6,6 +6,8 @@ import {
   useState,
   type ReactNode,
 } from 'react'
+import { isAxiosError } from 'axios'
+import { toast } from 'sonner'
 import api from '@/lib/api'
 
 export interface Permission {
@@ -38,32 +40,54 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [isLoading, setIsLoading] = useState(true)
+  const [isLoading, setIsLoading] = useState(() => Boolean(sessionStorage.getItem('auth_token')))
 
   const fetchUser = useCallback(async () => {
-    try {
-      const { data } = await api.get<AuthUser>('/api/user')
-      setUser(data)
-    } catch {
-      setUser(null)
-    }
+    const { data } = await api.get<AuthUser>('/api/user')
+    setUser(data)
   }, [])
 
   useEffect(() => {
-    fetchUser().finally(() => setIsLoading(false))
+    function handleExpired() {
+      setUser(null)
+      toast.error('Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.')
+    }
+
+    window.addEventListener('auth:expired', handleExpired)
+    return () => window.removeEventListener('auth:expired', handleExpired)
+  }, [])
+
+  useEffect(() => {
+    if (!sessionStorage.getItem('auth_token')) {
+      return
+    }
+
+    fetchUser().catch((err: unknown) => {
+      if (isAxiosError(err) && err.response?.status === 401) {
+        sessionStorage.removeItem('auth_token')
+      } else {
+        toast.error('Không thể kết nối đến máy chủ.')
+      }
+    }).finally(() => setIsLoading(false))
   }, [fetchUser])
 
   const login = useCallback(
     async (email: string, password: string) => {
-      await api.get('/sanctum/csrf-cookie')
-      await api.post('/api/login', { email, password })
-      await fetchUser()
+      const { data } = await api.post<{ token: string }>('/api/login', { email, password })
+      sessionStorage.setItem('auth_token', data.token)
+      try {
+        await fetchUser()
+      } catch (err) {
+        sessionStorage.removeItem('auth_token')
+        throw err
+      }
     },
     [fetchUser]
   )
 
   const logout = useCallback(async () => {
     await api.post('/api/logout')
+    sessionStorage.removeItem('auth_token')
     setUser(null)
   }, [])
 

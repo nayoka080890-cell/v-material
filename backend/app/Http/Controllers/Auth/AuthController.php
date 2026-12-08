@@ -7,29 +7,34 @@ use App\Http\Requests\Auth\LoginRequest;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
-use Illuminate\Support\Facades\Auth;
+use Laravel\Sanctum\PersonalAccessToken;
 
 class AuthController extends Controller
 {
     /**
-     * Authenticate the request and start a new session.
+     * Authenticate the request and issue an API token.
      */
-    public function login(LoginRequest $request): Response
+    public function login(LoginRequest $request): JsonResponse
     {
         $request->authenticate();
 
-        return response()->noContent();
+        $token = $request->user()->createToken(
+            'browser',
+            ['*'],
+            now()->addMinutes(config('session.lifetime'))
+        );
+
+        return response()->json(['token' => $token->plainTextToken]);
     }
 
     /**
-     * Log the current user out and invalidate the session.
+     * Revoke the current API token.
      */
     public function logout(Request $request): Response
     {
-        Auth::guard('web')->logout();
-
-        $request->session()->invalidate();
-        $request->session()->regenerateToken();
+        $token = $request->user()->currentAccessToken();
+        abort_unless($token instanceof PersonalAccessToken, 401);
+        $token->delete();
 
         return response()->noContent();
     }

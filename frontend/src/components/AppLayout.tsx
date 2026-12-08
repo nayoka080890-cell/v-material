@@ -1,4 +1,6 @@
 import { ChevronDown, LogOut } from 'lucide-react'
+import { isAxiosError } from 'axios'
+import { toast } from 'sonner'
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { cn } from '@/lib/utils'
 import { Button } from '@/components/ui/button'
@@ -87,8 +89,14 @@ export function AppLayout() {
   const location = useLocation()
 
   async function handleLogout() {
-    await logout()
-    navigate('/login', { replace: true })
+    try {
+      await logout()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      if (!isAxiosError(err) || err.response?.status !== 401) {
+        toast.error('Đăng xuất thất bại. Vui lòng thử lại.')
+      }
+    }
   }
 
   return (

@@ -36,7 +36,7 @@ class LoginRequest extends FormRequest
     {
         $this->ensureIsNotRateLimited();
 
-        if (! Auth::attempt($this->only('email', 'password'), $this->boolean('remember'))) {
+        if (! Auth::guard('web')->once($this->only('email', 'password'))) {
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -45,8 +45,7 @@ class LoginRequest extends FormRequest
         }
 
         if (Auth::user()->status !== 'active') {
-            Auth::logout();
-
+            Auth::guard('web')->forgetUser();
             RateLimiter::hit($this->throttleKey());
 
             throw ValidationException::withMessages([
@@ -55,8 +54,6 @@ class LoginRequest extends FormRequest
         }
 
         RateLimiter::clear($this->throttleKey());
-
-        // $this->session()->regenerate();
     }
 
     /**
